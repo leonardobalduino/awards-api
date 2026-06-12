@@ -1,0 +1,42 @@
+default:
+  image: python:3.13.14
+  before_script:
+    - pip install -r requirements.txt
+
+.activate_venv:
+  before_script:
+    - source venv/bin/activate
+
+stages:
+  - build
+  - quality
+  - security
+  - tests
+
+install:
+  stage: build
+  script:
+    - pip install --no-cache-dir -r requirements.txt
+
+lint:
+  stage: quality
+  extends: .activate_venv
+  script:
+    - source venv/bin/activate
+    - black --check src/ tests/
+    - isort --check src/ tests/
+    - flake8 src/ tests/
+    - mypy src/
+
+security:
+  stage: security
+  extends: .activate_venv
+  script:
+    - bandit -r src/ -ll
+    - safety check -r requirements.txt
+
+test:
+  stage: tests
+  extends: .activate_venv
+  script:
+    - pytest tests/ -v --cov=src --cov-report=term-missing --cov-fail-under=95

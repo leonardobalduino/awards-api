@@ -1,0 +1,27 @@
+repos:
+  - repo: https://github.com/jorisroovers/gitlint
+    rev: v0.19.1
+    hooks:
+      - id: gitlint                  # Lint commit messages according to the gitlint rules
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace      # Trims unnecessary trailing whitespace
+        exclude: '(\.md|\.yml)$'     # Exclude Markdown and YAML files
+      - id: end-of-file-fixer        # Ensures files end with a newline
+        exclude: '(\.md|\.yml)$'     # Exclude Markdown and YAML files
+      - id: check-yaml               # Validates YAML syntax syntax
+      - id: check-toml               # Validates TOML syntax
+      - id: check-json               # Validates JSON syntax
+      - id: check-case-conflict      # Checks for case conflicts in filenames
+      - id: check-merge-conflict     # Detects merge conflict markers in files
+
+  - repo: local
+    hooks:
+      - id: lint
+        name: Lint Python files with flake8
+        entry: make lint
+        language: system
+        types: [python]
+        pass_filenames: false
