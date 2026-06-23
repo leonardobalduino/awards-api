@@ -1,5 +1,4 @@
 import csv
-import tempfile
 from pathlib import Path
 
 from src.core.exceptions import CSVLoadError
@@ -18,22 +17,20 @@ class CSVLoader:
         if not path.exists():
             raise CSVLoadError(f"CSV file not found: {csv_path}")
 
-        with tempfile.NamedTemporaryFile(delete=True) as temp_csv:
-            with open(path, "r", encoding="utf-8") as original_csv:
-                for line in original_csv:
-                    fixed_line = line.replace(",", ";")
-                    temp_csv.write(fixed_line.encode("utf-8"))
+        with open(csv_path, mode="r", encoding="utf-8") as file:
+            reader = csv.DictReader(file, delimiter=";")
+            for row in reader:
+                is_winner = row["winner"].strip().lower() == "yes"
 
-            temp_csv.flush()
-            temp_csv.seek(0)
+                producers_raw = row["producers"]
+                producers_raw = producers_raw.replace(" and ", ", ")
+                producers_list = [p.strip() for p in producers_raw.split(",") if p.strip()]
 
-            with open(temp_csv.name, newline="", encoding="utf-8") as f:
-                reader = csv.DictReader(f, delimiter=";")
-                for row in reader:
+                for producer_name in producers_list:
                     movie = Movie(
-                        year=int(row.get("year", 0)),
-                        movie=row.get("title", ""),
-                        producer=row.get("producers", ""),
-                        winner=row.get("winner", "").lower() in ("yes", "true", "1"),
+                        year=int(row["year"]),
+                        movie=row["title"],
+                        producer=producer_name,
+                        winner=is_winner,
                     )
                     self._repository.save(movie)
